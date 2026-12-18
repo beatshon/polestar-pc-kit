@@ -1,10 +1,11 @@
 @echo off
 rem Polestar installer for Windows (PC cafe). Double-click to run.
 rem Downloads the latest official Polestar release from GitHub and copies it into the WoW AddOns folder.
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:PSBAT='%~f0'; $f=$env:PSBAT; $s=[IO.File]::ReadAllText($f); iex ($s.Substring($s.IndexOf('#PS1START')+9))"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:PSBAT='%~f0'; $f=$env:PSBAT; $s=[IO.File]::ReadAllText($f); iex ($s.Substring($s.LastIndexOf('#PS1START')+9))"
+set RC=%errorlevel%
 echo.
 pause
-exit /b
+exit /b %RC%
 #PS1START
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
