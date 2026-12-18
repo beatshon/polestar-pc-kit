@@ -8,6 +8,7 @@ pause
 exit /b %RC%
 #PS1START
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName System.Windows.Forms
 $repo = 'Polestar-Guides/polestar'
@@ -52,9 +53,11 @@ Write-Host "Downloading $($zipAsset.name) ..."
 $zip = Join-Path $work $zipAsset.name
 Invoke-WebRequest $zipAsset.browser_download_url -OutFile $zip -UseBasicParsing
 if ($sumAsset) {
-  $sums = (Invoke-WebRequest $sumAsset.browser_download_url -UseBasicParsing).Content
-  $line = ($sums -split "`n") | Where-Object { $_ -match [regex]::Escape($zipAsset.name) } | Select-Object -First 1
-  $want = ($line -split '\s+')[0].ToLower()
+  $sf = Join-Path $work 'SHA256SUMS'
+  Invoke-WebRequest $sumAsset.browser_download_url -OutFile $sf -UseBasicParsing
+  $line = (Get-Content $sf) | Where-Object { $_ -match [regex]::Escape($zipAsset.name) } | Select-Object -First 1
+  if (-not $line) { throw 'SHA256 line for the zip not found in SHA256SUMS.' }
+  $want = ($line.Trim() -split '\s+')[0].ToLower()
   $got = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
   if ($want -and $want -ne $got) { throw 'SHA256 mismatch. Download is corrupted.' }
   Write-Host 'SHA256 verified.'
