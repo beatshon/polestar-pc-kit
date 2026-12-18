@@ -1,0 +1,24 @@
+name: test-installer
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+jobs:
+  install:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create fake WoW client folder
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force 'C:\Program Files (x86)\World of Warcraft\_classic_\Interface\AddOns' | Out-Null
+      - name: Run installer
+        shell: cmd
+        run: Install-Polestar.bat < NUL
+      - name: Verify Polestar installed
+        shell: pwsh
+        run: |
+          $a = 'C:\Program Files (x86)\World of Warcraft\_classic_\Interface\AddOns'
+          Get-ChildItem $a | Format-Table Name
+          if (-not (Test-Path "$a\Polestar\Polestar.toc")) { throw 'Polestar.toc not found' }
